@@ -33,13 +33,24 @@ def extract_cve(cve_id):
     lastModified = cve.get("lastModified")
 
     metrics = cve.get("metrics", {})
-    CVSSmetrics = metrics.get("cvssMetricV31")
-    
+    version = None
     base_score = None
     base_severity = None
-    CVSSdata = CVSSmetrics[0].get("cvssData")
-    base_score = CVSSdata.get("baseScore")
-    base_severity = CVSSdata.get("baseSeverity")
+    
+    CVSSmetrics = (
+        metrics.get("cvssMetricV40")
+        or  metrics.get("cvssMetricV31")
+        or metrics.get("cvssMetricV30")
+        or metrics.get("cvssMetricV2")
+    )
+
+    if CVSSmetrics:
+        CVSSdata = CVSSmetrics[0].get("cvssData")
+
+        if isinstance(CVSSdata, dict):
+            version = CVSSdata.get("version")
+            base_score = CVSSdata.get("baseScore")
+            base_severity = CVSSdata.get("baseSeverity") or CVSSmetrics[0].get("baseSeverity")
             
 
     affected = cve.get("affected")
@@ -65,6 +76,7 @@ def extract_cve(cve_id):
         "published": published,
         "last_modified": lastModified,
         "cvss": {
+            "version": version, 
             "base_score": base_score,
             "severity": base_severity
         },

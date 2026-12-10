@@ -7,6 +7,7 @@ EXAMPLE_CVE = "CVE-2026-99999"
 cve_id = EXAMPLE_CVE
 
 # cve_id = input("Enter a CVE-ID (CVE-2026-99999): ")
+
 if(not CVE_ID_PATTERN.fullmatch(cve_id)):
     raise ValueError("Ivalid CVE-ID entered")
 
